@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyBuddy — Campus Doubt & Resource Board</title>
+  <meta name="description" content="A peer doubt-solving and resource sharing board for students." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">SB</span>
+        <div class="brand-text">
+          <span class="brand-name">StudyBuddy</span>
+          <span class="brand-tag">Ask. Answer. Learn together.</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="#board" class="nav-link active-link">Board</a></li>
+          <li><a href="#post" class="nav-link">Ask a Doubt</a></li>
+          <li><a href="#stats" class="nav-link">My Activity</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        🌙
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">Built for CHRIST University students</p>
+        <h1>Stuck on a doubt at 11 PM?<br /><span class="accent">Post it. Get help. Move on.</span></h1>
+        <p class="hero-sub">
+          StudyBuddy is a lightweight peer board where students post quick academic doubts,
+          tag the subject, and get answers or notes shared back — no signups, no noise, no waiting for a senior to reply on WhatsApp.
+        </p>
+        <div class="hero-actions">
+          <a href="#post" class="btn btn-primary">Post a Doubt</a>
+          <a href="#board" class="btn btn-ghost">Browse the Board</a>
+        </div>
+        <div class="hero-stats" id="heroStats">
+          <div class="hero-stat">
+            <span class="hero-stat-num" id="statTotal">0</span>
+            <span class="hero-stat-label">Doubts posted</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num" id="statResolved">0</span>
+            <span class="hero-stat-label">Marked resolved</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num" id="statSubjects">0</span>
+            <span class="hero-stat-label">Subjects active</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== POST FORM ===== -->
+    <section class="post-section" id="post">
+      <div class="section-inner">
+        <h2>Ask a Doubt or Share a Resource</h2>
+        <p class="section-sub">Fill this in — it takes 30 seconds. Your post appears on the board instantly.</p>
+
+        <form id="doubtForm" class="doubt-form" novalidate>
+          <div class="form-grid">
+
+            <div class="form-field">
+              <label for="studentName">Your Name</label>
+              <input type="text" id="studentName" placeholder="e.g. Ananya R." autocomplete="off" />
+              <span class="field-error" id="err-studentName"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="subject">Subject</label>
+              <select id="subject">
+                <option value="">Select subject</option>
+                <option value="DBMS">Database Management (DBMS)</option>
+                <option value="FSD">Full Stack Development</option>
+                <option value="OS">Operating Systems</option>
+                <option value="DSA">Data Structures & Algorithms</option>
+                <option value="ML">Machine Learning</option>
+                <option value="OTHER">Other</option>
+              </select>
+              <span class="field-error" id="err-subject"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="postType">Post Type</label>
+              <select id="postType">
+                <option value="Doubt">❓ Doubt</option>
+                <option value="Resource">📘 Resource / Notes</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="urgency">Urgency</label>
+              <select id="urgency">
+                <option value="Low">Low — can wait</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High — exam tomorrow!</option>
+              </select>
+            </div>
+
+            <div class="form-field form-field-wide">
+              <label for="message">Describe your doubt or share your resource</label>
+              <textarea id="message" rows="3" placeholder="e.g. Can someone explain BCNF with an example? Or: Sharing my Unit 2 ER-diagram notes."></textarea>
+              <span class="field-error" id="err-message"></span>
+              <span class="char-count" id="charCount">0 / 250</span>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Post to Board</button>
+            <button type="reset" class="btn btn-ghost" id="clearFormBtn">Clear</button>
+          </div>
+        </form>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===== BOARD ===== -->
+    <section class="board-section" id="board">
+      <div class="section-inner">
+        <div class="board-header">
+          <div>
+            <h2>The Board</h2>
+            <p class="section-sub">Everything posted by you and your batch, newest first.</p>
+          </div>
+        </div>
+
+        <div class="board-controls">
+          <input type="text" id="searchInput" placeholder="🔍 Search by keyword, name, or subject..." />
+
+          <select id="filterSubject">
+            <option value="ALL">All Subjects</option>
+            <option value="DBMS">DBMS</option>
+            <option value="FSD">Full Stack Development</option>
+            <option value="OS">Operating Systems</option>
+            <option value="DSA">DSA</option>
+            <option value="ML">Machine Learning</option>
+            <option value="OTHER">Other</option>
+          </select>
+
+          <select id="filterStatus">
+            <option value="ALL">All Status</option>
+            <option value="Open">Open</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+
+          <select id="sortOrder">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="urgent">Most Urgent</option>
+          </select>
+        </div>
+
+        <div class="board-grid" id="boardGrid">
+          <!-- Cards injected by JavaScript -->
+        </div>
+
+        <p class="empty-state" id="emptyState" hidden>
+          No doubts match your search yet. Try clearing filters, or be the first to post one above. 🎯
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== STATS / ACTIVITY ===== -->
+    <section class="stats-section" id="stats">
+      <div class="section-inner">
+        <h2>My Activity</h2>
+        <p class="section-sub">A quick snapshot of what's happening on your board right now.</p>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <h3>Subject-wise Doubts</h3>
+            <div id="subjectBars" class="bar-list"></div>
+          </article>
+
+          <aside class="stat-card highlight-card">
+            <h3>Most Active Subject</h3>
+            <p class="big-highlight" id="topSubject">—</p>
+            <p class="muted-text">Based on number of posts on the board.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="about-section" id="about">
+      <div class="section-inner about-inner">
+        <article class="about-text">
+          <h2>Why StudyBuddy?</h2>
+          <p>
+            Most last-minute academic doubts die quietly in scattered WhatsApp groups —
+            scrolled past, never answered, lost in meme forwards. StudyBuddy gives every
+            doubt a visible, searchable home so it can actually get solved, and lets
+            students reuse notes their classmates have already shared.
+          </p>
+          <p>
+            Everything here runs entirely in your browser using <strong>Local Storage</strong> —
+            no server, no login, no data leaving your device. Refresh the page and your posts are still there.
+          </p>
+        </article>
+        <aside class="about-card">
+          <h3>Built With</h3>
+          <ul class="tech-list">
+            <li>HTML5 (semantic structure)</li>
+            <li>CSS3 (Flexbox + Grid + animations)</li>
+            <li>Vanilla JavaScript (DOM, events, arrays)</li>
+            <li>Local Storage API</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Made for CIA-IB · Full Stack Development · CHRIST (Deemed to be University)</p>
+      <p class="footer-sub">StudyBuddy — a student-built front-end prototype. No data leaves your browser.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
